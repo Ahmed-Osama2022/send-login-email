@@ -16,7 +16,7 @@ class SendCurrentTimeEmail implements ShouldQueue
   /**
    * How many times the job may be attempted before it is marked as failed.
    */
-  public int $tries = 3;
+  public int $tries = 4;
 
   /**
    * Create a new job instance.
@@ -25,9 +25,9 @@ class SendCurrentTimeEmail implements ShouldQueue
    * stored in the queue and rehydrated by a worker in a separate process.
    */
   public function __construct(
-    public Carbon $sentAt,
     public string $email,
-    public ?string $recipientName = null,
+    public ?string $recipientName,
+    public ?Carbon $sentAt = null,
   ) {
     /**
      * Capture the time once, when the job is first created, and store it on the job. Laravel serializes the job's properties into the queue payload, so the same value comes back on every retry, including the 5th.
@@ -44,14 +44,17 @@ class SendCurrentTimeEmail implements ShouldQueue
    */
   public function handle(): void
   {
-    Time::create([
-      'email' => $this->email,
-      'time' => $this->sentAt,
-      'timezone' => $this->sentAt->timezoneName,
-    ]);
+    // Time::create([
+    //   'email' => $this->email,
+    //   'time' => $this->sentAt,
+    //   'timezone' => $this->sentAt->timezoneName,
+    // ]);
 
     Mail::to($this->email)
       ->send(new CurrentTimeMail($this->sentAt, $this->recipientName));
+
+    // echo $this->sentAt . "\n\n"; // TEST:
+    // throw new \RuntimeException('Simulated job failure.'); // TEST:
   }
 
   /**
@@ -61,6 +64,14 @@ class SendCurrentTimeEmail implements ShouldQueue
    */
   public function backoff(): array
   {
-    return [10, 30, 60, 120, 300];
+    return [10, 30, 60];
+  }
+
+  /**
+   * The time at which the job should timeout and be released back to the queue.
+   */
+  public function retryUntil(): \DateTimeInterface
+  {
+    return $this->sentAt->copy()->addMinutes(15);
   }
 }

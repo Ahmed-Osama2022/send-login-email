@@ -15,7 +15,7 @@ class SendCurrentTimeWhatsapp implements ShouldQueue
   /**
    * How many times the job may be attempted before it is marked as failed.
    */
-  public int $tries = 3;
+  public int $tries = 4;
 
   /**
    * Create a new job instance.
@@ -25,9 +25,9 @@ class SendCurrentTimeWhatsapp implements ShouldQueue
    * $chatId is a bare phone number with country code (e.g. "201234567890").
    */
   public function __construct(
-    public Carbon $sentAt,
     public string $chatId,
-    public ?string $text = null,
+    public ?string $text,
+    public ?Carbon $sentAt = null,
   ) {
     /**
      * Capture the time once, when the job is first created, and store it on the job. Laravel serializes the job's properties into the queue payload, so the same value comes back on every retry, including the 5th.
@@ -79,6 +79,6 @@ class SendCurrentTimeWhatsapp implements ShouldQueue
    */
   public function backoff(): array
   {
-    return [10, 30, 60, 120, 300];
+    return [10, 30, 60];
   }
 }

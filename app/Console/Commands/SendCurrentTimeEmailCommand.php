@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
-class SendCurrentTimeEmail extends Command
+class SendCurrentTimeEmailCommand extends Command
 {
   /**
    * The name and signature of the console command.
