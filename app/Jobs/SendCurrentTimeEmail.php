@@ -44,11 +44,11 @@ class SendCurrentTimeEmail implements ShouldQueue
    */
   public function handle(): void
   {
-    // Time::create([
-    //   'email' => $this->email,
-    //   'time' => $this->sentAt,
-    //   'timezone' => $this->sentAt->timezoneName,
-    // ]);
+    Time::create([
+      'email' => $this->email,
+      'time' => $this->sentAt,
+      'timezone' => $this->sentAt->timezoneName,
+    ]);
 
     Mail::to($this->email)
       ->send(new CurrentTimeMail($this->sentAt, $this->recipientName));
