@@ -32,7 +32,16 @@ class SendCurrentTimeEmail implements ShouldQueue
     /**
      * Capture the time once, when the job is first created, and store it on the job. Laravel serializes the job's properties into the queue payload, so the same value comes back on every retry, including the 5th.
      */
-    $this->sentAt = now(); // runs once, at dispatch
+    /**
+     * Runs once, at dispatch
+     */
+    $this->sentAt = now();
+
+    Time::create([
+      'email' => $this->email,
+      'time' => $this->sentAt,
+      'timezone' => $this->sentAt->timezoneName,
+    ]);
   }
 
   /**
@@ -44,11 +53,6 @@ class SendCurrentTimeEmail implements ShouldQueue
    */
   public function handle(): void
   {
-    Time::create([
-      'email' => $this->email,
-      'time' => $this->sentAt,
-      'timezone' => $this->sentAt->timezoneName,
-    ]);
 
     Mail::to($this->email)
       ->send(new CurrentTimeMail($this->sentAt, $this->recipientName));
