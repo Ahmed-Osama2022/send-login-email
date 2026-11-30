@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use Illuminate\Support\Carbon;
 use App\Mail\CurrentTimeMail;
 use App\Models\Time;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -24,9 +25,15 @@ class SendCurrentTimeEmail implements ShouldQueue
    * stored in the queue and rehydrated by a worker in a separate process.
    */
   public function __construct(
+    public Carbon $sentAt,
     public string $email,
     public ?string $recipientName = null,
-  ) {}
+  ) {
+    /**
+     * Capture the time once, when the job is first created, and store it on the job. Laravel serializes the job's properties into the queue payload, so the same value comes back on every retry, including the 5th.
+     */
+    $this->sentAt = now(); // runs once, at dispatch
+  }
 
   /**
    * Execute the job: persist the timestamp, then send the "current time" mail.
@@ -37,16 +44,14 @@ class SendCurrentTimeEmail implements ShouldQueue
    */
   public function handle(): void
   {
-    $sentAt = now();
-
     Time::create([
       'email' => $this->email,
-      'time' => $sentAt,
-      'timezone' => $sentAt->timezoneName,
+      'time' => $this->sentAt,
+      'timezone' => $this->sentAt->timezoneName,
     ]);
 
     Mail::to($this->email)
-      ->send(new CurrentTimeMail($sentAt, $this->recipientName));
+      ->send(new CurrentTimeMail($this->sentAt, $this->recipientName));
   }
 
   /**
@@ -56,6 +61,6 @@ class SendCurrentTimeEmail implements ShouldQueue
    */
   public function backoff(): array
   {
-    return [10, 30, 60];
+    return [10, 30, 60, 120, 300];
   }
 }

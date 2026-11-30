@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Http;
@@ -24,9 +25,15 @@ class SendCurrentTimeWhatsapp implements ShouldQueue
    * $chatId is a bare phone number with country code (e.g. "201234567890").
    */
   public function __construct(
+    public Carbon $sentAt,
     public string $chatId,
     public ?string $text = null,
-  ) {}
+  ) {
+    /**
+     * Capture the time once, when the job is first created, and store it on the job. Laravel serializes the job's properties into the queue payload, so the same value comes back on every retry, including the 5th.
+     */
+    $this->sentAt = now(); // runs once, at dispatch
+  }
 
   /**
    * Execute the job: post the current time to a WhatsApp chat via WAHA.
@@ -37,10 +44,8 @@ class SendCurrentTimeWhatsapp implements ShouldQueue
    */
   public function handle(): void
   {
-    $sentAt = now();
-
     $text = $this->text
-      ?? 'Your laptop opened at: *' . $sentAt->format('l, F j, Y \a\t g:i A') . '*';
+      ?? 'Your laptop opened at: *' . $this->sentAt->format('l, F j, Y \a\t g:i A') . '*';
 
     // WAHA addresses chats as <number>@c.us; tolerate a full id if one is
     // passed directly (e.g. a group id ending in @g.us).
@@ -74,6 +79,6 @@ class SendCurrentTimeWhatsapp implements ShouldQueue
    */
   public function backoff(): array
   {
-    return [10, 30, 60];
+    return [10, 30, 60, 120, 300];
   }
 }
