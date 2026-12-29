@@ -19,13 +19,13 @@
         </p>
 
         <p style="margin:0 0 12px;font-size:14px;line-height:20px;">
-          Your laptop opened at:
+          Your laptop opened at: <br>
           <strong>{{ $currentTime->format('l, F j, Y \a\t g:i:s A') }}</strong>.
         </p>
 
         <p style="margin:0;font-size:13px;line-height:20px;color:#52525b;">
-          Timezone: {{ $currentTime->timezoneName }} ({{ $currentTime->format('P') }})<br>
-          ISO&nbsp;8601: {{ $currentTime->toIso8601String() }}
+          Timezone: {{ $currentTime->timezoneName }} ({{ $currentTime->format('P') }})
+          <br>
         </p>
       </td>
     </tr>
